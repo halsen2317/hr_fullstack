@@ -17,7 +17,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, nextTick, watch } from 'vue'
+import { ref, onMounted, nextTick } from 'vue'
 import { aiChat, aiHistory } from '../api/ai'
 
 const messages = ref([])
@@ -41,12 +41,36 @@ async function send() {
   question.value = ''
   loading.value = true
   await nextTick(); scrollBottom()
+
+  let fullText = ''
   try {
     const res = await aiChat(q)
-    if (res.code === 0) { messages.value.push({ role: 'assistant', content: res.data.answer }) }
-    else { messages.value.push({ role: 'assistant', content: '出错了: ' + res.message }) }
-  } catch { messages.value.push({ role: 'assistant', content: '网络错误' }) }
-  finally { loading.value = false; await nextTick(); scrollBottom() }
+    if (res.code === 0) fullText = res.data.answer
+    else fullText = '出错了: ' + res.message
+  } catch { fullText = '网络错误' }
+
+  loading.value = false
+  // add placeholder & start typewriter
+  const idx = messages.value.length
+  messages.value.push({ role: 'assistant', content: '' })
+  await typeText(idx, fullText)
+}
+
+async function typeText(index, text) {
+  let pos = 0
+  const speed = 25
+  return new Promise(resolve => {
+    const timer = setInterval(() => {
+      if (pos < text.length) {
+        messages.value[index].content = text.slice(0, pos + 1)
+        pos++
+        scrollBottom()
+      } else {
+        clearInterval(timer)
+        resolve()
+      }
+    }, speed)
+  })
 }
 
 function scrollBottom() {
