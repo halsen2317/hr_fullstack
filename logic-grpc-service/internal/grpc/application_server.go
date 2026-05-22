@@ -2,8 +2,10 @@ package grpcserver
 
 import (
 	"context"
+	"log"
 	"strings"
 
+	"logic-grpc-service/internal/oss"
 	"logic-grpc-service/internal/repository"
 	"logic-grpc-service/internal/service"
 	pb "logic-grpc-service/proto/application"
@@ -11,14 +13,16 @@ import (
 
 type ApplicationServer struct {
 	pb.UnimplementedApplicationServiceServer
-	svc         *service.ApplicationService
+	svc           *service.ApplicationService
 	candidateRepo *repository.CandidateProfileRepository
+	resumeRepo    *repository.ResumeRepository
 }
 
 func NewApplicationServer() *ApplicationServer {
 	return &ApplicationServer{
 		svc:           service.NewApplicationService(),
 		candidateRepo: repository.NewCandidateProfileRepository(),
+		resumeRepo:    repository.NewResumeRepository(),
 	}
 }
 
@@ -50,6 +54,21 @@ func (s *ApplicationServer) ListByHR(ctx context.Context, req *pb.ListByHRReques
 		if err == nil && profile != nil {
 			info.CandidateName = profile.RealName
 			info.CandidatePhone = profile.Phone
+			info.Education = profile.Education
+			info.University = profile.University
+			info.Experience = profile.Experience
+			info.Skills = profile.Skills
+		}
+		resume, err := s.resumeRepo.FindByUserID(a.CandidateID)
+		if err == nil && resume != nil {
+			info.ResumeId = resume.ID
+			info.ResumeFileName = resume.FileName
+			url, urlErr := oss.GenerateDownloadURL(resume.OSSKey, 600)
+			if urlErr == nil {
+				info.ResumeDownloadUrl = url
+			} else {
+				log.Printf("generate resume download url: %v", urlErr)
+			}
 		}
 		list = append(list, info)
 	}

@@ -43,6 +43,13 @@ message ApplicationInfo {
   string candidate_phone  = 6;
   int32  status           = 7;
   string created_at       = 8;
+  string education        = 9;
+  string university       = 10;
+  string experience       = 11;
+  string skills           = 12;
+  int64  resume_id          = 13;
+  string resume_file_name   = 14;
+  string resume_download_url = 15;
 }
 
 message CheckAppliedRequest {

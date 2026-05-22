@@ -262,17 +262,24 @@ func (x *ListByHRResponse) GetTotal() int64 {
 }
 
 type ApplicationInfo struct {
-	state          protoimpl.MessageState `protogen:"open.v1"`
-	Id             int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
-	JobId          int64                  `protobuf:"varint,2,opt,name=job_id,json=jobId,proto3" json:"job_id,omitempty"`
-	JobTitle       string                 `protobuf:"bytes,3,opt,name=job_title,json=jobTitle,proto3" json:"job_title,omitempty"`
-	CandidateId    int64                  `protobuf:"varint,4,opt,name=candidate_id,json=candidateId,proto3" json:"candidate_id,omitempty"`
-	CandidateName  string                 `protobuf:"bytes,5,opt,name=candidate_name,json=candidateName,proto3" json:"candidate_name,omitempty"`
-	CandidatePhone string                 `protobuf:"bytes,6,opt,name=candidate_phone,json=candidatePhone,proto3" json:"candidate_phone,omitempty"`
-	Status         int32                  `protobuf:"varint,7,opt,name=status,proto3" json:"status,omitempty"`
-	CreatedAt      string                 `protobuf:"bytes,8,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	Id                int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	JobId             int64                  `protobuf:"varint,2,opt,name=job_id,json=jobId,proto3" json:"job_id,omitempty"`
+	JobTitle          string                 `protobuf:"bytes,3,opt,name=job_title,json=jobTitle,proto3" json:"job_title,omitempty"`
+	CandidateId       int64                  `protobuf:"varint,4,opt,name=candidate_id,json=candidateId,proto3" json:"candidate_id,omitempty"`
+	CandidateName     string                 `protobuf:"bytes,5,opt,name=candidate_name,json=candidateName,proto3" json:"candidate_name,omitempty"`
+	CandidatePhone    string                 `protobuf:"bytes,6,opt,name=candidate_phone,json=candidatePhone,proto3" json:"candidate_phone,omitempty"`
+	Status            int32                  `protobuf:"varint,7,opt,name=status,proto3" json:"status,omitempty"`
+	CreatedAt         string                 `protobuf:"bytes,8,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	Education         string                 `protobuf:"bytes,9,opt,name=education,proto3" json:"education,omitempty"`
+	University        string                 `protobuf:"bytes,10,opt,name=university,proto3" json:"university,omitempty"`
+	Experience        string                 `protobuf:"bytes,11,opt,name=experience,proto3" json:"experience,omitempty"`
+	Skills            string                 `protobuf:"bytes,12,opt,name=skills,proto3" json:"skills,omitempty"`
+	ResumeId          int64                  `protobuf:"varint,13,opt,name=resume_id,json=resumeId,proto3" json:"resume_id,omitempty"`
+	ResumeFileName    string                 `protobuf:"bytes,14,opt,name=resume_file_name,json=resumeFileName,proto3" json:"resume_file_name,omitempty"`
+	ResumeDownloadUrl string                 `protobuf:"bytes,15,opt,name=resume_download_url,json=resumeDownloadUrl,proto3" json:"resume_download_url,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *ApplicationInfo) Reset() {
@@ -357,6 +364,55 @@ func (x *ApplicationInfo) GetStatus() int32 {
 func (x *ApplicationInfo) GetCreatedAt() string {
 	if x != nil {
 		return x.CreatedAt
+	}
+	return ""
+}
+
+func (x *ApplicationInfo) GetEducation() string {
+	if x != nil {
+		return x.Education
+	}
+	return ""
+}
+
+func (x *ApplicationInfo) GetUniversity() string {
+	if x != nil {
+		return x.University
+	}
+	return ""
+}
+
+func (x *ApplicationInfo) GetExperience() string {
+	if x != nil {
+		return x.Experience
+	}
+	return ""
+}
+
+func (x *ApplicationInfo) GetSkills() string {
+	if x != nil {
+		return x.Skills
+	}
+	return ""
+}
+
+func (x *ApplicationInfo) GetResumeId() int64 {
+	if x != nil {
+		return x.ResumeId
+	}
+	return 0
+}
+
+func (x *ApplicationInfo) GetResumeFileName() string {
+	if x != nil {
+		return x.ResumeFileName
+	}
+	return ""
+}
+
+func (x *ApplicationInfo) GetResumeDownloadUrl() string {
+	if x != nil {
+		return x.ResumeDownloadUrl
 	}
 	return ""
 }
@@ -493,7 +549,7 @@ const file_proto_application_proto_rawDesc = "" +
 	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessage\x12@\n" +
 	"\fapplications\x18\x03 \x03(\v2\x1c.application.ApplicationInfoR\fapplications\x12\x14\n" +
-	"\x05total\x18\x04 \x01(\x03R\x05total\"\xff\x01\n" +
+	"\x05total\x18\x04 \x01(\x03R\x05total\"\xec\x03\n" +
 	"\x0fApplicationInfo\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x15\n" +
 	"\x06job_id\x18\x02 \x01(\x03R\x05jobId\x12\x1b\n" +
@@ -503,7 +559,19 @@ const file_proto_application_proto_rawDesc = "" +
 	"\x0fcandidate_phone\x18\x06 \x01(\tR\x0ecandidatePhone\x12\x16\n" +
 	"\x06status\x18\a \x01(\x05R\x06status\x12\x1d\n" +
 	"\n" +
-	"created_at\x18\b \x01(\tR\tcreatedAt\"O\n" +
+	"created_at\x18\b \x01(\tR\tcreatedAt\x12\x1c\n" +
+	"\teducation\x18\t \x01(\tR\teducation\x12\x1e\n" +
+	"\n" +
+	"university\x18\n" +
+	" \x01(\tR\n" +
+	"university\x12\x1e\n" +
+	"\n" +
+	"experience\x18\v \x01(\tR\n" +
+	"experience\x12\x16\n" +
+	"\x06skills\x18\f \x01(\tR\x06skills\x12\x1b\n" +
+	"\tresume_id\x18\r \x01(\x03R\bresumeId\x12(\n" +
+	"\x10resume_file_name\x18\x0e \x01(\tR\x0eresumeFileName\x12.\n" +
+	"\x13resume_download_url\x18\x0f \x01(\tR\x11resumeDownloadUrl\"O\n" +
 	"\x13CheckAppliedRequest\x12\x15\n" +
 	"\x06job_id\x18\x01 \x01(\x03R\x05jobId\x12!\n" +
 	"\fcandidate_id\x18\x02 \x01(\x03R\vcandidateId\"^\n" +
