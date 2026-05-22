@@ -18,6 +18,7 @@ import (
 	jobpb "logic-grpc-service/proto/job"
 	resumepb "logic-grpc-service/proto/resume"
 
+	openai "github.com/cloudwego/eino-ext/components/model/openai"
 	"google.golang.org/grpc"
 )
 
@@ -46,11 +47,14 @@ func main() {
 	authpb.RegisterAuthServiceServer(s, grpcserver.NewAuthServer())
 	jobpb.RegisterJobServiceServer(s, grpcserver.NewJobServer())
 	candpb.RegisterCandidateServiceServer(s, grpcserver.NewCandidateServer())
-	resumepb.RegisterResumeServiceServer(s, grpcserver.NewResumeServer())
-	apppb.RegisterApplicationServiceServer(s, grpcserver.NewApplicationServer())
+
+	var resumeChatModel *openai.ChatModel
 	if aiSvc != nil {
+		resumeChatModel = aiSvc.GetChatModel()
 		aipb.RegisterAIServiceServer(s, grpcserver.NewAIServer(aiSvc))
 	}
+	resumepb.RegisterResumeServiceServer(s, grpcserver.NewResumeServer(resumeChatModel))
+	apppb.RegisterApplicationServiceServer(s, grpcserver.NewApplicationServer())
 
 	log.Printf("logic-grpc-service starting on port %d", config.AppConfig.Server.GRPCPort)
 	if err := s.Serve(lis); err != nil {

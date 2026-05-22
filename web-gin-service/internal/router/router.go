@@ -59,6 +59,7 @@ func Setup(r *gin.Engine) {
 			resumeH := handler.NewResumeHandler()
 			candidate.POST("/resume/upload-url", resumeH.GetUploadURL)
 			candidate.POST("/resume", resumeH.SaveResumeRecord)
+			candidate.POST("/resume/parse", resumeH.ParseResume)
 			candidate.GET("/resume/:id/download", resumeH.GetDownloadURL)
 			candidate.GET("/resume", resumeH.GetResumeInfo)
 

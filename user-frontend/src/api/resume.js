@@ -10,3 +10,4 @@ export function saveResumeRecord(ossKey, fileName, fileSize) {
 
 export function getResumeInfo() { return api.get('/candidate/resume') }
 export function getDownloadURL(id) { return api.get(`/candidate/resume/${id}/download`) }
+export function parseResume(ossKey) { return api.post('/candidate/resume/parse', { oss_key: ossKey }) }

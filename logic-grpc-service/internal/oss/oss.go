@@ -57,6 +57,18 @@ func ReadFirstBytes(objectKey string, n int64) ([]byte, error) {
 	return io.ReadAll(body)
 }
 
+func ReadFullObject(objectKey string) ([]byte, error) {
+	if bucket == nil {
+		return nil, fmt.Errorf("oss not initialized")
+	}
+	body, err := bucket.GetObject(objectKey)
+	if err != nil {
+		return nil, err
+	}
+	defer body.Close()
+	return io.ReadAll(body)
+}
+
 var allowedExts = map[string]bool{".pdf": true, ".doc": true, ".docx": true}
 
 var magicBytes = map[string][]byte{

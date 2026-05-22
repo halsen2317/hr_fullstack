@@ -94,3 +94,32 @@ func (h *ResumeHandler) GetResumeInfo(c *gin.Context) {
 	}
 	c.JSON(http.StatusOK, dto.Success(resp.Resume))
 }
+
+type parseResumeReq struct {
+	OssKey string `json:"oss_key" binding:"required"`
+}
+
+func (h *ResumeHandler) ParseResume(c *gin.Context) {
+	var req parseResumeReq
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusOK, dto.Error(dto.CodeParamError, "参数错误"))
+		return
+	}
+	resp, err := grpcclient.ResumeClient.ParseResume(c.Request.Context(), &pb.ParseResumeRequest{
+		OssKey: req.OssKey, UserId: getUserID(c),
+	})
+	if err != nil {
+		c.JSON(http.StatusOK, dto.Error(dto.CodeSystemError, err.Error()))
+		return
+	}
+	if resp.Code != 0 {
+		c.JSON(http.StatusOK, dto.Error(int(resp.Code), resp.Message))
+		return
+	}
+	c.JSON(http.StatusOK, dto.Success(gin.H{
+		"real_name": resp.RealName, "phone": resp.Phone,
+		"education": resp.Education, "university": resp.University,
+		"experience": resp.Experience, "project_experience": resp.ProjectExperience,
+		"skills": resp.Skills,
+	}))
+}

@@ -23,6 +23,7 @@ const (
 	ResumeService_SaveResumeRecord_FullMethodName = "/resume.ResumeService/SaveResumeRecord"
 	ResumeService_GetDownloadURL_FullMethodName   = "/resume.ResumeService/GetDownloadURL"
 	ResumeService_GetResumeInfo_FullMethodName    = "/resume.ResumeService/GetResumeInfo"
+	ResumeService_ParseResume_FullMethodName      = "/resume.ResumeService/ParseResume"
 )
 
 // ResumeServiceClient is the client API for ResumeService service.
@@ -33,6 +34,7 @@ type ResumeServiceClient interface {
 	SaveResumeRecord(ctx context.Context, in *SaveResumeRecordRequest, opts ...grpc.CallOption) (*SaveResumeRecordResponse, error)
 	GetDownloadURL(ctx context.Context, in *GetDownloadURLRequest, opts ...grpc.CallOption) (*GetDownloadURLResponse, error)
 	GetResumeInfo(ctx context.Context, in *GetResumeInfoRequest, opts ...grpc.CallOption) (*GetResumeInfoResponse, error)
+	ParseResume(ctx context.Context, in *ParseResumeRequest, opts ...grpc.CallOption) (*ParseResumeResponse, error)
 }
 
 type resumeServiceClient struct {
@@ -83,6 +85,16 @@ func (c *resumeServiceClient) GetResumeInfo(ctx context.Context, in *GetResumeIn
 	return out, nil
 }
 
+func (c *resumeServiceClient) ParseResume(ctx context.Context, in *ParseResumeRequest, opts ...grpc.CallOption) (*ParseResumeResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ParseResumeResponse)
+	err := c.cc.Invoke(ctx, ResumeService_ParseResume_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // ResumeServiceServer is the server API for ResumeService service.
 // All implementations must embed UnimplementedResumeServiceServer
 // for forward compatibility.
@@ -91,6 +103,7 @@ type ResumeServiceServer interface {
 	SaveResumeRecord(context.Context, *SaveResumeRecordRequest) (*SaveResumeRecordResponse, error)
 	GetDownloadURL(context.Context, *GetDownloadURLRequest) (*GetDownloadURLResponse, error)
 	GetResumeInfo(context.Context, *GetResumeInfoRequest) (*GetResumeInfoResponse, error)
+	ParseResume(context.Context, *ParseResumeRequest) (*ParseResumeResponse, error)
 	mustEmbedUnimplementedResumeServiceServer()
 }
 
@@ -112,6 +125,9 @@ func (UnimplementedResumeServiceServer) GetDownloadURL(context.Context, *GetDown
 }
 func (UnimplementedResumeServiceServer) GetResumeInfo(context.Context, *GetResumeInfoRequest) (*GetResumeInfoResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetResumeInfo not implemented")
+}
+func (UnimplementedResumeServiceServer) ParseResume(context.Context, *ParseResumeRequest) (*ParseResumeResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ParseResume not implemented")
 }
 func (UnimplementedResumeServiceServer) mustEmbedUnimplementedResumeServiceServer() {}
 func (UnimplementedResumeServiceServer) testEmbeddedByValue()                       {}
@@ -206,6 +222,24 @@ func _ResumeService_GetResumeInfo_Handler(srv interface{}, ctx context.Context, 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ResumeService_ParseResume_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ParseResumeRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ResumeServiceServer).ParseResume(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ResumeService_ParseResume_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ResumeServiceServer).ParseResume(ctx, req.(*ParseResumeRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // ResumeService_ServiceDesc is the grpc.ServiceDesc for ResumeService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -228,6 +262,10 @@ var ResumeService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetResumeInfo",
 			Handler:    _ResumeService_GetResumeInfo_Handler,
+		},
+		{
+			MethodName: "ParseResume",
+			Handler:    _ResumeService_ParseResume_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

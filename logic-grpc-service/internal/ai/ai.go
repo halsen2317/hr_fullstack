@@ -75,6 +75,8 @@ func (s *AIService) Chat(hrID int64, question string) (string, error) {
 	return answer, nil
 }
 
+func (s *AIService) GetChatModel() *openai.ChatModel { return s.chatModel }
+
 func (s *AIService) GetHistory(hrID int64) ([]model.AIChatRecord, error) {
 	return s.chatRecordRepo.ListByHR(hrID)
 }

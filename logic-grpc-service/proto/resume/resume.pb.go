@@ -577,6 +577,166 @@ func (x *ResumeInfo) GetCreatedAt() string {
 	return ""
 }
 
+type ParseResumeRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	OssKey        string                 `protobuf:"bytes,1,opt,name=oss_key,json=ossKey,proto3" json:"oss_key,omitempty"`
+	UserId        int64                  `protobuf:"varint,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ParseResumeRequest) Reset() {
+	*x = ParseResumeRequest{}
+	mi := &file_proto_resume_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ParseResumeRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ParseResumeRequest) ProtoMessage() {}
+
+func (x *ParseResumeRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_resume_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ParseResumeRequest.ProtoReflect.Descriptor instead.
+func (*ParseResumeRequest) Descriptor() ([]byte, []int) {
+	return file_proto_resume_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *ParseResumeRequest) GetOssKey() string {
+	if x != nil {
+		return x.OssKey
+	}
+	return ""
+}
+
+func (x *ParseResumeRequest) GetUserId() int64 {
+	if x != nil {
+		return x.UserId
+	}
+	return 0
+}
+
+type ParseResumeResponse struct {
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	Code              int32                  `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
+	Message           string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
+	RealName          string                 `protobuf:"bytes,3,opt,name=real_name,json=realName,proto3" json:"real_name,omitempty"`
+	Phone             string                 `protobuf:"bytes,4,opt,name=phone,proto3" json:"phone,omitempty"`
+	Education         string                 `protobuf:"bytes,5,opt,name=education,proto3" json:"education,omitempty"`
+	University        string                 `protobuf:"bytes,6,opt,name=university,proto3" json:"university,omitempty"`
+	Experience        string                 `protobuf:"bytes,7,opt,name=experience,proto3" json:"experience,omitempty"`
+	ProjectExperience string                 `protobuf:"bytes,8,opt,name=project_experience,json=projectExperience,proto3" json:"project_experience,omitempty"`
+	Skills            string                 `protobuf:"bytes,9,opt,name=skills,proto3" json:"skills,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *ParseResumeResponse) Reset() {
+	*x = ParseResumeResponse{}
+	mi := &file_proto_resume_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ParseResumeResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ParseResumeResponse) ProtoMessage() {}
+
+func (x *ParseResumeResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_resume_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ParseResumeResponse.ProtoReflect.Descriptor instead.
+func (*ParseResumeResponse) Descriptor() ([]byte, []int) {
+	return file_proto_resume_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *ParseResumeResponse) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *ParseResumeResponse) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
+func (x *ParseResumeResponse) GetRealName() string {
+	if x != nil {
+		return x.RealName
+	}
+	return ""
+}
+
+func (x *ParseResumeResponse) GetPhone() string {
+	if x != nil {
+		return x.Phone
+	}
+	return ""
+}
+
+func (x *ParseResumeResponse) GetEducation() string {
+	if x != nil {
+		return x.Education
+	}
+	return ""
+}
+
+func (x *ParseResumeResponse) GetUniversity() string {
+	if x != nil {
+		return x.University
+	}
+	return ""
+}
+
+func (x *ParseResumeResponse) GetExperience() string {
+	if x != nil {
+		return x.Experience
+	}
+	return ""
+}
+
+func (x *ParseResumeResponse) GetProjectExperience() string {
+	if x != nil {
+		return x.ProjectExperience
+	}
+	return ""
+}
+
+func (x *ParseResumeResponse) GetSkills() string {
+	if x != nil {
+		return x.Skills
+	}
+	return ""
+}
+
 var File_proto_resume_proto protoreflect.FileDescriptor
 
 const file_proto_resume_proto_rawDesc = "" +
@@ -622,12 +782,30 @@ const file_proto_resume_proto_rawDesc = "" +
 	"\tfile_name\x18\x04 \x01(\tR\bfileName\x12\x1b\n" +
 	"\tfile_size\x18\x05 \x01(\x03R\bfileSize\x12\x1d\n" +
 	"\n" +
-	"created_at\x18\x06 \x01(\tR\tcreatedAt2\xd0\x02\n" +
+	"created_at\x18\x06 \x01(\tR\tcreatedAt\"F\n" +
+	"\x12ParseResumeRequest\x12\x17\n" +
+	"\aoss_key\x18\x01 \x01(\tR\x06ossKey\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\x03R\x06userId\"\x9b\x02\n" +
+	"\x13ParseResumeResponse\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x18\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\x12\x1b\n" +
+	"\treal_name\x18\x03 \x01(\tR\brealName\x12\x14\n" +
+	"\x05phone\x18\x04 \x01(\tR\x05phone\x12\x1c\n" +
+	"\teducation\x18\x05 \x01(\tR\teducation\x12\x1e\n" +
+	"\n" +
+	"university\x18\x06 \x01(\tR\n" +
+	"university\x12\x1e\n" +
+	"\n" +
+	"experience\x18\a \x01(\tR\n" +
+	"experience\x12-\n" +
+	"\x12project_experience\x18\b \x01(\tR\x11projectExperience\x12\x16\n" +
+	"\x06skills\x18\t \x01(\tR\x06skills2\x98\x03\n" +
 	"\rResumeService\x12I\n" +
 	"\fGetUploadURL\x12\x1b.resume.GetUploadURLRequest\x1a\x1c.resume.GetUploadURLResponse\x12U\n" +
 	"\x10SaveResumeRecord\x12\x1f.resume.SaveResumeRecordRequest\x1a .resume.SaveResumeRecordResponse\x12O\n" +
 	"\x0eGetDownloadURL\x12\x1d.resume.GetDownloadURLRequest\x1a\x1e.resume.GetDownloadURLResponse\x12L\n" +
-	"\rGetResumeInfo\x12\x1c.resume.GetResumeInfoRequest\x1a\x1d.resume.GetResumeInfoResponseB(Z&logic-grpc-service/proto/resume;resumeb\x06proto3"
+	"\rGetResumeInfo\x12\x1c.resume.GetResumeInfoRequest\x1a\x1d.resume.GetResumeInfoResponse\x12F\n" +
+	"\vParseResume\x12\x1a.resume.ParseResumeRequest\x1a\x1b.resume.ParseResumeResponseB(Z&logic-grpc-service/proto/resume;resumeb\x06proto3"
 
 var (
 	file_proto_resume_proto_rawDescOnce sync.Once
@@ -641,7 +819,7 @@ func file_proto_resume_proto_rawDescGZIP() []byte {
 	return file_proto_resume_proto_rawDescData
 }
 
-var file_proto_resume_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
+var file_proto_resume_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
 var file_proto_resume_proto_goTypes = []any{
 	(*GetUploadURLRequest)(nil),      // 0: resume.GetUploadURLRequest
 	(*GetUploadURLResponse)(nil),     // 1: resume.GetUploadURLResponse
@@ -652,22 +830,26 @@ var file_proto_resume_proto_goTypes = []any{
 	(*GetResumeInfoRequest)(nil),     // 6: resume.GetResumeInfoRequest
 	(*GetResumeInfoResponse)(nil),    // 7: resume.GetResumeInfoResponse
 	(*ResumeInfo)(nil),               // 8: resume.ResumeInfo
+	(*ParseResumeRequest)(nil),       // 9: resume.ParseResumeRequest
+	(*ParseResumeResponse)(nil),      // 10: resume.ParseResumeResponse
 }
 var file_proto_resume_proto_depIdxs = []int32{
-	8, // 0: resume.GetResumeInfoResponse.resume:type_name -> resume.ResumeInfo
-	0, // 1: resume.ResumeService.GetUploadURL:input_type -> resume.GetUploadURLRequest
-	2, // 2: resume.ResumeService.SaveResumeRecord:input_type -> resume.SaveResumeRecordRequest
-	4, // 3: resume.ResumeService.GetDownloadURL:input_type -> resume.GetDownloadURLRequest
-	6, // 4: resume.ResumeService.GetResumeInfo:input_type -> resume.GetResumeInfoRequest
-	1, // 5: resume.ResumeService.GetUploadURL:output_type -> resume.GetUploadURLResponse
-	3, // 6: resume.ResumeService.SaveResumeRecord:output_type -> resume.SaveResumeRecordResponse
-	5, // 7: resume.ResumeService.GetDownloadURL:output_type -> resume.GetDownloadURLResponse
-	7, // 8: resume.ResumeService.GetResumeInfo:output_type -> resume.GetResumeInfoResponse
-	5, // [5:9] is the sub-list for method output_type
-	1, // [1:5] is the sub-list for method input_type
-	1, // [1:1] is the sub-list for extension type_name
-	1, // [1:1] is the sub-list for extension extendee
-	0, // [0:1] is the sub-list for field type_name
+	8,  // 0: resume.GetResumeInfoResponse.resume:type_name -> resume.ResumeInfo
+	0,  // 1: resume.ResumeService.GetUploadURL:input_type -> resume.GetUploadURLRequest
+	2,  // 2: resume.ResumeService.SaveResumeRecord:input_type -> resume.SaveResumeRecordRequest
+	4,  // 3: resume.ResumeService.GetDownloadURL:input_type -> resume.GetDownloadURLRequest
+	6,  // 4: resume.ResumeService.GetResumeInfo:input_type -> resume.GetResumeInfoRequest
+	9,  // 5: resume.ResumeService.ParseResume:input_type -> resume.ParseResumeRequest
+	1,  // 6: resume.ResumeService.GetUploadURL:output_type -> resume.GetUploadURLResponse
+	3,  // 7: resume.ResumeService.SaveResumeRecord:output_type -> resume.SaveResumeRecordResponse
+	5,  // 8: resume.ResumeService.GetDownloadURL:output_type -> resume.GetDownloadURLResponse
+	7,  // 9: resume.ResumeService.GetResumeInfo:output_type -> resume.GetResumeInfoResponse
+	10, // 10: resume.ResumeService.ParseResume:output_type -> resume.ParseResumeResponse
+	6,  // [6:11] is the sub-list for method output_type
+	1,  // [1:6] is the sub-list for method input_type
+	1,  // [1:1] is the sub-list for extension type_name
+	1,  // [1:1] is the sub-list for extension extendee
+	0,  // [0:1] is the sub-list for field type_name
 }
 
 func init() { file_proto_resume_proto_init() }
@@ -681,7 +863,7 @@ func file_proto_resume_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_resume_proto_rawDesc), len(file_proto_resume_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   9,
+			NumMessages:   11,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

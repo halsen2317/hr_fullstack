@@ -9,6 +9,7 @@ service ResumeService {
   rpc SaveResumeRecord(SaveResumeRecordRequest) returns (SaveResumeRecordResponse);
   rpc GetDownloadURL(GetDownloadURLRequest) returns (GetDownloadURLResponse);
   rpc GetResumeInfo(GetResumeInfoRequest) returns (GetResumeInfoResponse);
+  rpc ParseResume(ParseResumeRequest) returns (ParseResumeResponse);
 }
 
 message GetUploadURLRequest {
@@ -66,3 +67,21 @@ message ResumeInfo {
   int64  file_size = 5;
   string created_at = 6;
 }
+
+message ParseResumeRequest {
+  string oss_key = 1;
+  int64  user_id = 2;
+}
+
+message ParseResumeResponse {
+  int32  code    = 1;
+  string message = 2;
+  string real_name          = 3;
+  string phone              = 4;
+  string education          = 5;
+  string university         = 6;
+  string experience         = 7;
+  string project_experience = 8;
+  string skills             = 9;
+}
+

@@ -27,7 +27,19 @@
         <input type="file" accept=".pdf,.doc,.docx" @change="handleFileSelect" />
       </div>
       <p v-if="uploadStatus" :class="uploadStatus==='ok'?'success-msg':'error-msg'">{{ uploadMsg }}</p>
-      <button v-if="selectedFile" class="btn btn-primary" :disabled="uploading" @click="uploadResume">{{ uploading?'上传中...':'上传简历' }}</button>
+      <button v-if="selectedFile" class="btn btn-primary" :disabled="uploading" @click="doUpload(false)">{{ uploading?'上传中...':'上传简历' }}</button>
+    </div>
+
+    <div v-if="showParseDialog" class="modal-mask" @click.self="showParseDialog=false; selectedFile=null">
+      <div class="modal-box" style="width:420px">
+        <h3>{{ resume ? '覆盖简历' : '上传简历' }}</h3>
+        <p style="margin-bottom:16px;color:#666;font-size:14px">
+          {{ resume ? '您已有上传的简历，是否覆盖并解析？' : '是否同步解析简历内容，自动填入个人信息？' }}
+        </p>
+        <button class="btn btn-primary" @click="doUpload(true)">{{ resume ? '覆盖并解析' : '上传并解析' }}</button>
+        <button class="btn btn-default" style="margin-left:8px" @click="doUpload(false)">{{ resume ? '仅覆盖（不解析）' : '仅上传（不解析）' }}</button>
+        <button class="btn btn-default" style="margin-left:8px" @click="showParseDialog=false; selectedFile=null">取消</button>
+      </div>
     </div>
   </div>
 </template>
@@ -35,8 +47,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { getProfile, saveProfile } from '../api/profile'
-import { getUploadURL, saveResumeRecord, getResumeInfo, getDownloadURL } from '../api/resume'
-import axios from 'axios'
+import { getUploadURL, saveResumeRecord, getResumeInfo, getDownloadURL, parseResume } from '../api/resume'
 
 const form = ref({ real_name:'', phone:'', education:'', university:'', experience:'', project_experience:'', skills:'' })
 const saving = ref(false)
@@ -47,6 +58,7 @@ const selectedFile = ref(null)
 const uploading = ref(false)
 const uploadStatus = ref('')
 const uploadMsg = ref('')
+const showParseDialog = ref(false)
 
 onMounted(async () => {
   try {
@@ -83,10 +95,11 @@ async function handleSave() {
   finally { saving.value = false }
 }
 
-function handleFileSelect(e) { selectedFile.value = e.target.files[0]; uploadStatus.value = ''; uploadMsg.value = '' }
+function handleFileSelect(e) { selectedFile.value = e.target.files[0]; uploadStatus.value = ''; uploadMsg.value = ''; showParseDialog.value = true }
 
-async function uploadResume() {
+async function doUpload(shouldParse) {
   if (!selectedFile.value) return
+  showParseDialog.value = false
   uploadStatus.value = ''
   uploadMsg.value = ''
   uploading.value = true
@@ -101,12 +114,33 @@ async function uploadResume() {
     if (!putResp.ok) { const t = await putResp.text(); uploadStatus.value = 'err'; uploadMsg.value = '上传OSS失败: ' + (t || putResp.status); return }
     // 3. save record
     const saveRes = await saveResumeRecord(urlRes.data.oss_key, file.name, file.size)
-    if (saveRes.code === 0) {
-      uploadStatus.value = 'ok'
-      uploadMsg.value = '上传成功'
-      const r = await getResumeInfo()
-      if (r.code === 0) resume.value = r.data
-    } else { uploadStatus.value = 'err'; uploadMsg.value = saveRes.message }
+    if (saveRes.code !== 0) { uploadStatus.value = 'err'; uploadMsg.value = saveRes.message; return }
+    uploadStatus.value = 'ok'
+    uploadMsg.value = '上传成功'
+    const r = await getResumeInfo()
+    if (r.code === 0) resume.value = r.data
+
+    // 4. optional: parse resume
+    if (shouldParse) {
+      uploading.value = true
+      const parseRes = await parseResume(urlRes.data.oss_key)
+      uploading.value = false
+      if (parseRes.code === 0) {
+        const d = parseRes.data
+        Object.assign(form.value, {
+          real_name: d.real_name || form.value.real_name,
+          phone: d.phone || form.value.phone,
+          education: d.education || form.value.education,
+          university: d.university || form.value.university,
+          experience: d.experience || form.value.experience,
+          project_experience: d.project_experience || form.value.project_experience,
+          skills: d.skills || form.value.skills
+        })
+        uploadMsg.value = '上传并解析成功，信息已自动填入'
+      } else {
+        uploadMsg.value = '上传成功，但解析失败: ' + parseRes.message
+      }
+    }
   } catch (e) { uploadStatus.value = 'err'; uploadMsg.value = (e?.response?.data?.message || e?.message || '上传失败') }
   finally { uploading.value = false; selectedFile.value = null }
 }

@@ -7,6 +7,7 @@ import (
 	"logic-grpc-service/internal/service"
 	pb "logic-grpc-service/proto/resume"
 
+	openai "github.com/cloudwego/eino-ext/components/model/openai"
 	"gorm.io/gorm"
 )
 
@@ -15,8 +16,12 @@ type ResumeServer struct {
 	svc *service.ResumeService
 }
 
-func NewResumeServer() *ResumeServer {
-	return &ResumeServer{svc: service.NewResumeService()}
+func NewResumeServer(chatModel *openai.ChatModel) *ResumeServer {
+	svc := service.NewResumeService()
+	if chatModel != nil {
+		svc.SetChatModel(chatModel)
+	}
+	return &ResumeServer{svc: svc}
 }
 
 func (s *ResumeServer) GetUploadURL(ctx context.Context, req *pb.GetUploadURLRequest) (*pb.GetUploadURLResponse, error) {
@@ -70,5 +75,19 @@ func (s *ResumeServer) GetResumeInfo(ctx context.Context, req *pb.GetResumeInfoR
 			OssKey: resume.OSSKey, FileName: resume.FileName,
 			FileSize: resume.FileSize, CreatedAt: resume.CreatedAt.Format("2006-01-02 15:04:05"),
 		},
+	}, nil
+}
+
+func (s *ResumeServer) ParseResume(ctx context.Context, req *pb.ParseResumeRequest) (*pb.ParseResumeResponse, error) {
+	fields, err := s.svc.ParseResume(req.OssKey)
+	if err != nil {
+		return &pb.ParseResumeResponse{Code: 500, Message: err.Error()}, nil
+	}
+	return &pb.ParseResumeResponse{
+		Code: 0, Message: "success",
+		RealName: fields.RealName, Phone: fields.Phone,
+		Education: fields.Education, University: fields.University,
+		Experience: fields.Experience, ProjectExperience: fields.ProjectExperience,
+		Skills: fields.Skills,
 	}, nil
 }
