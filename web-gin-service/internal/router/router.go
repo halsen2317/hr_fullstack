@@ -24,20 +24,43 @@ func Setup(r *gin.Engine) {
 			auth.POST("/login", authH.Login)
 		}
 
+		jobH := handler.NewJobHandler()
+		jobs := api.Group("/jobs")
+		{
+			jobs.GET("", jobH.ListPublishedJobs)
+			jobs.GET("/:id", jobH.GetJobDetail)
+		}
+
 		// HR routes (JWT required, role=hr)
 		hr := api.Group("/hr")
 		hr.Use(middleware.JWTAuth("hr"))
 		{
-			// to be implemented in later stages
-			_ = hr
+			hr.POST("/jobs", jobH.CreateJob)
+			hr.PUT("/jobs/:id", jobH.UpdateJob)
+			hr.DELETE("/jobs/:id", jobH.OfflineJob)
+			hr.GET("/jobs", jobH.ListHRJobs)
+
+			appH := handler.NewApplicationHandler()
+			hr.GET("/applications", appH.ListByHR)
 		}
 
 		// Candidate routes (JWT required, role=candidate)
 		candidate := api.Group("/candidate")
 		candidate.Use(middleware.JWTAuth("candidate"))
 		{
-			// to be implemented in later stages
-			_ = candidate
+			candH := handler.NewCandidateHandler()
+			candidate.GET("/profile", candH.GetProfile)
+			candidate.PUT("/profile", candH.SaveProfile)
+
+			resumeH := handler.NewResumeHandler()
+			candidate.POST("/resume/upload-url", resumeH.GetUploadURL)
+			candidate.POST("/resume", resumeH.SaveResumeRecord)
+			candidate.GET("/resume/:id/download", resumeH.GetDownloadURL)
+			candidate.GET("/resume", resumeH.GetResumeInfo)
+
+			appH := handler.NewApplicationHandler()
+			candidate.POST("/applications", appH.Apply)
+			candidate.GET("/applications/check/:job_id", appH.CheckApplied)
 		}
 	}
 }

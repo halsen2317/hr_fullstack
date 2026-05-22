@@ -7,8 +7,14 @@ import (
 
 	"logic-grpc-service/config"
 	grpcserver "logic-grpc-service/internal/grpc"
+	"logic-grpc-service/internal/oss"
 	"logic-grpc-service/internal/repository"
-	pb "logic-grpc-service/proto/auth"
+
+	apppb "logic-grpc-service/proto/application"
+	authpb "logic-grpc-service/proto/auth"
+	candpb "logic-grpc-service/proto/candidate"
+	jobpb "logic-grpc-service/proto/job"
+	resumepb "logic-grpc-service/proto/resume"
 
 	"google.golang.org/grpc"
 )
@@ -17,9 +23,11 @@ func main() {
 	if err := config.Load("config/config.yaml"); err != nil {
 		log.Fatalf("load config: %v", err)
 	}
-
 	if err := repository.InitDB(&config.AppConfig.Database); err != nil {
 		log.Fatalf("init db: %v", err)
+	}
+	if err := oss.Init(&config.AppConfig.OSS); err != nil {
+		log.Printf("WARN: oss init failed (resume upload disabled): %v", err)
 	}
 
 	lis, err := net.Listen("tcp", fmt.Sprintf(":%d", config.AppConfig.Server.GRPCPort))
@@ -28,8 +36,12 @@ func main() {
 	}
 
 	s := grpc.NewServer()
-	pb.RegisterAuthServiceServer(s, grpcserver.NewAuthServer())
-	// TODO: register more gRPC services in later stages
+	authpb.RegisterAuthServiceServer(s, grpcserver.NewAuthServer())
+	jobpb.RegisterJobServiceServer(s, grpcserver.NewJobServer())
+	candpb.RegisterCandidateServiceServer(s, grpcserver.NewCandidateServer())
+	resumepb.RegisterResumeServiceServer(s, grpcserver.NewResumeServer())
+	apppb.RegisterApplicationServiceServer(s, grpcserver.NewApplicationServer())
+	// aipb.RegisterAIServiceServer(s, grpcserver.NewAIServer())
 
 	log.Printf("logic-grpc-service starting on port %d", config.AppConfig.Server.GRPCPort)
 	if err := s.Serve(lis); err != nil {
