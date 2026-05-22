@@ -42,6 +42,10 @@ func Setup(r *gin.Engine) {
 
 			appH := handler.NewApplicationHandler()
 			hr.GET("/applications", appH.ListByHR)
+
+			aiH := handler.NewAIHandler()
+			hr.POST("/ai/chat", aiH.Chat)
+			hr.GET("/ai/history", aiH.GetHistory)
 		}
 
 		// Candidate routes (JWT required, role=candidate)

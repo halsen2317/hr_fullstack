@@ -6,10 +6,12 @@ import (
 	"net"
 
 	"logic-grpc-service/config"
+	"logic-grpc-service/internal/ai"
 	grpcserver "logic-grpc-service/internal/grpc"
 	"logic-grpc-service/internal/oss"
 	"logic-grpc-service/internal/repository"
 
+	aipb "logic-grpc-service/proto/ai"
 	apppb "logic-grpc-service/proto/application"
 	authpb "logic-grpc-service/proto/auth"
 	candpb "logic-grpc-service/proto/candidate"
@@ -30,6 +32,11 @@ func main() {
 		log.Printf("WARN: oss init failed (resume upload disabled): %v", err)
 	}
 
+	aiSvc, err := ai.NewAIService(&config.AppConfig.AI)
+	if err != nil {
+		log.Printf("WARN: ai service init failed: %v", err)
+	}
+
 	lis, err := net.Listen("tcp", fmt.Sprintf(":%d", config.AppConfig.Server.GRPCPort))
 	if err != nil {
 		log.Fatalf("listen: %v", err)
@@ -41,7 +48,9 @@ func main() {
 	candpb.RegisterCandidateServiceServer(s, grpcserver.NewCandidateServer())
 	resumepb.RegisterResumeServiceServer(s, grpcserver.NewResumeServer())
 	apppb.RegisterApplicationServiceServer(s, grpcserver.NewApplicationServer())
-	// aipb.RegisterAIServiceServer(s, grpcserver.NewAIServer())
+	if aiSvc != nil {
+		aipb.RegisterAIServiceServer(s, grpcserver.NewAIServer(aiSvc))
+	}
 
 	log.Printf("logic-grpc-service starting on port %d", config.AppConfig.Server.GRPCPort)
 	if err := s.Serve(lis); err != nil {
