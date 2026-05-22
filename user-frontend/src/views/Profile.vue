@@ -4,13 +4,13 @@
 
     <div class="card">
       <h3 style="margin-bottom:16px;color:#555">个人资料</h3>
-      <div class="form-group"><label>姓名 *</label><input v-model="form.real_name" /></div>
-      <div class="form-group"><label>电话 *</label><input v-model="form.phone" /></div>
-      <div class="form-group"><label>最高学历</label><input v-model="form.education" placeholder="如：本科 / 硕士 / 博士" /></div>
-      <div class="form-group"><label>毕业院校</label><input v-model="form.university" /></div>
-      <div class="form-group"><label>工作经历</label><textarea v-model="form.experience" placeholder="描述你的工作经历"></textarea></div>
-      <div class="form-group"><label>项目经历</label><textarea v-model="form.project_experience" placeholder="描述你的项目经历"></textarea></div>
-      <div class="form-group"><label>技能标签</label><input v-model="form.skills" placeholder="如：Go, Vue, Python" /></div>
+      <div class="form-group"><label>姓名 *</label><input v-model="form.real_name" placeholder="请输入真实姓名" /></div>
+      <div class="form-group"><label>联系电话 *</label><input v-model="form.phone" placeholder="请输入联系电话" /></div>
+      <div class="form-group"><label>最高学历 *</label><select v-model="form.education"><option value="">请选择</option><option>博士</option><option>硕士</option><option>本科</option><option>其它</option></select></div>
+      <div class="form-group"><label>毕业院校 *</label><input v-model="form.university" placeholder="请输入毕业院校" /></div>
+      <div class="form-group"><label>工作经历 *</label><textarea v-model="form.experience" placeholder="请描述你的工作经历"></textarea></div>
+      <div class="form-group"><label>项目经历 *</label><textarea v-model="form.project_experience" placeholder="请描述你的项目经历"></textarea></div>
+      <div class="form-group"><label>核心技能标签 *</label><input v-model="form.skills" placeholder="如：Go, Vue, Python" /></div>
       <p v-if="profileError" class="error-msg">{{ profileError }}</p>
       <p v-if="profileSuccess" class="success-msg">{{ profileSuccess }}</p>
       <button class="btn btn-primary" :disabled="saving" @click="handleSave">{{ saving?'保存中...':'保存资料' }}</button>
@@ -62,6 +62,18 @@ onMounted(async () => {
 async function handleSave() {
   profileError.value = ''
   profileSuccess.value = ''
+  const required = [
+    ['real_name', '姓名'],
+    ['phone', '联系电话'],
+    ['education', '最高学历'],
+    ['university', '毕业院校'],
+    ['experience', '工作经历'],
+    ['project_experience', '项目经历'],
+    ['skills', '核心技能标签']
+  ]
+  for (const [key, label] of required) {
+    if (!form.value[key]?.trim()) { profileError.value = label + '为必填项'; return }
+  }
   saving.value = true
   try {
     const res = await saveProfile(form.value)

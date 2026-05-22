@@ -11,8 +11,8 @@ import (
 )
 
 const (
-	uploadExpireSec   = 300
-	downloadExpireSec = 600
+	uploadExpireSec   = 1800
+	downloadExpireSec = 3600
 )
 
 type ResumeService struct {

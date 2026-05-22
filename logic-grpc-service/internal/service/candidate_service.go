@@ -26,8 +26,10 @@ func (s *CandidateService) GetProfile(userID int64) (*model.CandidateProfile, er
 }
 
 func (s *CandidateService) SaveProfile(profile *model.CandidateProfile) error {
-	if profile.RealName == "" || profile.Phone == "" {
-		return errors.New("姓名和联系电话为必填项")
+	if profile.RealName == "" || profile.Phone == "" || profile.Education == "" ||
+		profile.University == "" || profile.Experience == "" ||
+		profile.ProjectExperience == "" || profile.Skills == "" {
+		return errors.New("所有字段均为必填项，请完善后提交")
 	}
 	return s.profileRepo.Save(profile)
 }
