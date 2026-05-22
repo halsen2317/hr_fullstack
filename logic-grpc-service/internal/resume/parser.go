@@ -2,10 +2,13 @@ package resume
 
 import (
 	"archive/zip"
+	"bytes"
 	"encoding/xml"
 	"fmt"
 	"io"
 	"strings"
+
+	"github.com/ledongthuc/pdf"
 )
 
 func ExtractText(fileBytes []byte, fileName string) (string, error) {
@@ -20,44 +23,34 @@ func ExtractText(fileBytes []byte, fileName string) (string, error) {
 }
 
 func extractPDFText(data []byte) (string, error) {
-	// simple PDF text extraction by scanning for text between BT/ET markers
-	content := string(data)
+	reader, err := pdf.NewReader(bytes.NewReader(data), int64(len(data)))
+	if err != nil {
+		return "", fmt.Errorf("读取 PDF 失败: %w", err)
+	}
+
 	var parts []string
-	inText := false
-	for _, line := range strings.Split(content, "\n") {
-		line = strings.TrimSpace(line)
-		if line == "BT" {
-			inText = true
+	for i := 1; i <= reader.NumPage(); i++ {
+		page := reader.Page(i)
+		if page.V.IsNull() {
 			continue
 		}
-		if line == "ET" {
-			inText = false
+		text, err := page.GetPlainText(nil)
+		if err != nil {
 			continue
 		}
-		if inText {
-			// extract text from Tj, TJ, ' operators
-			for _, tag := range []string{"Tj", "TJ", "'"} {
-				if idx := strings.Index(line, tag); idx > 0 {
-					part := strings.TrimSpace(line[:idx])
-					// remove parentheses for Tj
-					if tag == "Tj" || tag == "'" {
-						part = strings.Trim(part, "()")
-					}
-					if len(part) > 0 {
-						parts = append(parts, part)
-					}
-				}
-			}
+		text = strings.TrimSpace(text)
+		if text != "" {
+			parts = append(parts, text)
 		}
 	}
 	if len(parts) == 0 {
 		return "", fmt.Errorf("PDF 文本提取失败，请确保文件包含可提取的文字")
 	}
-	return strings.Join(parts, " "), nil
+	return strings.Join(parts, "\n"), nil
 }
 
 func extractDocxText(data []byte) (string, error) {
-	reader, err := zip.NewReader(strings.NewReader(string(data)), int64(len(data)))
+	reader, err := zip.NewReader(bytes.NewReader(data), int64(len(data)))
 	if err != nil {
 		return "", fmt.Errorf("读取 DOCX 失败: %w", err)
 	}
@@ -78,37 +71,21 @@ func extractDocxText(data []byte) (string, error) {
 	return "", fmt.Errorf("DOCX 中未找到文档内容")
 }
 
-type xmlNode struct {
-	XMLName xml.Name
-	Content string `xml:",chardata"`
-	Children []xmlNode `xml:",any"`
-}
-
 func extractXMLText(data []byte) string {
 	var parts []string
-	decoder := xml.NewDecoder(strings.NewReader(string(data)))
-	var traverse func()
-	traverse = func() {
-		for {
-			token, err := decoder.Token()
-			if err != nil {
-				return
-			}
-			switch t := token.(type) {
-			case xml.StartElement:
-				if t.Name.Local == "t" {
-					traverse()
-				} else {
-					traverse()
-				}
-			case xml.CharData:
-				text := strings.TrimSpace(string(t))
-				if text != "" {
-					parts = append(parts, text)
-				}
+	decoder := xml.NewDecoder(bytes.NewReader(data))
+	for {
+		token, err := decoder.Token()
+		if err != nil {
+			break
+		}
+		switch t := token.(type) {
+		case xml.CharData:
+			text := strings.TrimSpace(string(t))
+			if text != "" {
+				parts = append(parts, text)
 			}
 		}
 	}
-	traverse()
 	return strings.Join(parts, " ")
 }
