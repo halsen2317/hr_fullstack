@@ -84,7 +84,9 @@ async function uploadResume() {
     const urlRes = await getUploadURL(file.name, file.size)
     if (urlRes.code !== 0) { uploadStatus.value = 'err'; uploadMsg.value = urlRes.message; return }
     // 2. upload to OSS
-    await axios.put(urlRes.data.upload_url, file, { headers: { 'Content-Type': 'application/octet-stream' } })
+    const buffer = await file.arrayBuffer()
+    const putResp = await fetch(urlRes.data.upload_url, { method: 'PUT', body: buffer })
+    if (!putResp.ok) { const t = await putResp.text(); uploadStatus.value = 'err'; uploadMsg.value = '上传OSS失败: ' + (t || putResp.status); return }
     // 3. save record
     const saveRes = await saveResumeRecord(urlRes.data.oss_key, file.name, file.size)
     if (saveRes.code === 0) {

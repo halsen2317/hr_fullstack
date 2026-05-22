@@ -16,7 +16,11 @@ import (
 var bucket *oss.Bucket
 
 func Init(cfg *config.OSSConfig) error {
-	client, err := oss.New(cfg.Endpoint, cfg.AccessKey, cfg.SecretKey)
+	endpoint := cfg.Endpoint
+	if !strings.HasPrefix(endpoint, "https://") && !strings.HasPrefix(endpoint, "http://") {
+		endpoint = "https://" + endpoint
+	}
+	client, err := oss.New(endpoint, cfg.AccessKey, cfg.SecretKey)
 	if err != nil {
 		return fmt.Errorf("oss client: %w", err)
 	}
@@ -85,5 +89,5 @@ func ValidateFileHeader(ext string, header []byte) error {
 
 func GenerateOSSKey(userID int64, fileName string) string {
 	ext := filepath.Ext(fileName)
-	return fmt.Sprintf("resumes/%d/%d%s", userID, time.Now().UnixNano(), ext)
+	return fmt.Sprintf("resumes-%d-%d%s", userID, time.Now().UnixNano(), ext)
 }
