@@ -1,7 +1,7 @@
 import axios from 'axios'
 import { useAuthStore } from '../stores/auth'
 
-const api = axios.create({ baseURL: 'http://localhost:8080/api' })
+const api = axios.create({ baseURL: 'http://localhost:9090/api' })
 
 api.interceptors.request.use(config => {
   const auth = useAuthStore()

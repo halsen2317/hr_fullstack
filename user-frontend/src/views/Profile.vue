@@ -56,7 +56,7 @@ onMounted(async () => {
       Object.assign(form.value, { real_name:d.real_name||'', phone:d.phone||'', education:d.education||'', university:d.university||'', experience:d.experience||'', project_experience:d.project_experience||'', skills:d.skills||'' })
     }
     if (rRes.code === 0 && rRes.data) resume.value = rRes.data
-  } catch {}
+  } catch (e) {}
 })
 
 async function handleSave() {
@@ -67,7 +67,7 @@ async function handleSave() {
     const res = await saveProfile(form.value)
     if (res.code === 0) { profileSuccess.value = '保存成功' }
     else { profileError.value = res.message }
-  } catch { profileError.value = '网络错误' }
+  } catch (e) { profileError.value = '网络错误' }
   finally { saving.value = false }
 }
 
@@ -93,7 +93,7 @@ async function uploadResume() {
       const r = await getResumeInfo()
       if (r.code === 0) resume.value = r.data
     } else { uploadStatus.value = 'err'; uploadMsg.value = saveRes.message }
-  } catch { uploadStatus.value = 'err'; uploadMsg.value = '上传失败' }
+  } catch (e) { uploadStatus.value = 'err'; uploadMsg.value = (e?.response?.data?.message || e?.message || '上传失败') }
   finally { uploading.value = false; selectedFile.value = null }
 }
 
