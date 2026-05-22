@@ -1,6 +1,7 @@
 package router
 
 import (
+	"web-gin-service/internal/handler"
 	"web-gin-service/internal/middleware"
 
 	"github.com/gin-gonic/gin"
@@ -15,15 +16,28 @@ func Setup(r *gin.Engine) {
 			c.JSON(200, gin.H{"status": "ok"})
 		})
 
-		// public routes (to be implemented)
-		// auth := api.Group("/auth")
+		// public routes
+		authH := handler.NewAuthHandler()
+		auth := api.Group("/auth")
+		{
+			auth.POST("/register", authH.Register)
+			auth.POST("/login", authH.Login)
+		}
 
-		// hr routes (JWT required, role=HR)
-		// hr := api.Group("/hr")
-		// hr.Use(middleware.JWTAuth("hr"))
+		// HR routes (JWT required, role=hr)
+		hr := api.Group("/hr")
+		hr.Use(middleware.JWTAuth("hr"))
+		{
+			// to be implemented in later stages
+			_ = hr
+		}
 
-		// candidate routes (JWT required, role=candidate)
-		// candidate := api.Group("/candidate")
-		// candidate.Use(middleware.JWTAuth("candidate"))
+		// Candidate routes (JWT required, role=candidate)
+		candidate := api.Group("/candidate")
+		candidate.Use(middleware.JWTAuth("candidate"))
+		{
+			// to be implemented in later stages
+			_ = candidate
+		}
 	}
 }

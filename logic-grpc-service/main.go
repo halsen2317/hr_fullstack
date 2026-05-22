@@ -6,7 +6,9 @@ import (
 	"net"
 
 	"logic-grpc-service/config"
+	grpcserver "logic-grpc-service/internal/grpc"
 	"logic-grpc-service/internal/repository"
+	pb "logic-grpc-service/proto/auth"
 
 	"google.golang.org/grpc"
 )
@@ -26,8 +28,8 @@ func main() {
 	}
 
 	s := grpc.NewServer()
-
-	// register gRPC services here (to be implemented in later stages)
+	pb.RegisterAuthServiceServer(s, grpcserver.NewAuthServer())
+	// TODO: register more gRPC services in later stages
 
 	log.Printf("logic-grpc-service starting on port %d", config.AppConfig.Server.GRPCPort)
 	if err := s.Serve(lis); err != nil {
