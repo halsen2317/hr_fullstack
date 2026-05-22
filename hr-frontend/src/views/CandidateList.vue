@@ -3,13 +3,13 @@
     <div class="page-header"><h2>候选人台账</h2></div>
     <div class="card" v-if="list.length">
       <table>
-        <thead><tr><th>候选人</th><th>电话</th><th>学历</th><th>岗位ID</th><th>投递时间</th><th>操作</th></tr></thead>
+        <thead><tr><th>候选人</th><th>电话</th><th>学历</th><th>投递岗位</th><th>投递时间</th><th>操作</th></tr></thead>
         <tbody>
           <tr v-for="a in list" :key="a.id" :class="{ expanded: selected?.id === a.id }">
             <td>{{ a.candidate_name || '-' }}</td>
             <td>{{ a.candidate_phone || '-' }}</td>
             <td>{{ a.education || '-' }}</td>
-            <td>{{ a.job_id }}</td>
+            <td>{{ a.job_title || a.job_id }}</td>
             <td>{{ a.created_at }}</td>
             <td><button class="btn btn-default btn-sm" @click="toggleDetail(a)">详情</button></td>
           </tr>

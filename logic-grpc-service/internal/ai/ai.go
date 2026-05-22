@@ -85,71 +85,49 @@ func (s *AIService) queryBusinessData(hrID int64, question string) string {
 	var parts []string
 	q := strings.ToLower(question)
 
-	// total applications across platform
-	if strings.Contains(q, "总投递") || strings.Contains(q, "一共") && strings.Contains(q, "投递") {
+	// always include: my received count
+	myCount, _ := s.appRepo.CountByHR(hrID)
+	parts = append(parts, fmt.Sprintf("您收到的投递总数: %d", myCount))
+
+	// always include: per-job breakdown
+	jobs, jobTotal, err := s.jobRepo.ListByHR(hrID, 1, 50)
+	if err == nil {
+		parts = append(parts, fmt.Sprintf("您共有 %d 个岗位（含上架和下架）", jobTotal))
+		for _, j := range jobs {
+			count, _ := s.appRepo.CountByJob(j.ID)
+			statusStr := "上架"
+			if j.Status == 2 {
+				statusStr = "下架"
+			}
+			parts = append(parts, fmt.Sprintf("- [%s] %s (ID:%d): %d 人投递", statusStr, j.Title, j.ID, count))
+		}
+	} else {
+		parts = append(parts, "岗位数据: 查询出错")
+	}
+
+	// total platform stats
+	if strings.Contains(q, "全部") || strings.Contains(q, "所有") || strings.Contains(q, "总") || strings.Contains(q, "平台") {
 		total, err := s.appRepo.TotalCount()
 		if err == nil {
 			parts = append(parts, fmt.Sprintf("全平台投递总人数: %d", total))
 		}
 	}
 
-	// my received applications
-	if strings.Contains(q, "我的") || strings.Contains(q, "我") || strings.Contains(q, "收到") {
-		count, err := s.appRepo.CountByHR(hrID)
-		if err == nil {
-			parts = append(parts, fmt.Sprintf("您收到的投递总数: %d", count))
-		}
-	}
-
-	// per-job statistics
-	if strings.Contains(q, "岗位") || strings.Contains(q, "职位") || strings.Contains(q, "招聘") {
-		jobs, total, err := s.jobRepo.ListByHR(hrID, 1, 50)
-		if err == nil {
-			parts = append(parts, fmt.Sprintf("您共有 %d 个岗位", total))
-			for _, j := range jobs {
-				count, _ := s.appRepo.CountByJob(j.ID)
-				statusStr := "上架"
-				if j.Status == 2 {
-					statusStr = "下架"
-				}
-				parts = append(parts, fmt.Sprintf("- [%s] %s: 投递 %d 人", statusStr, j.Title, count))
-			}
-		}
-	}
-
-	// hot jobs (published jobs sorted by applications)
+	// hot jobs
 	if strings.Contains(q, "热门") || strings.Contains(q, "热度") {
-		jobs, _, err := s.jobRepo.ListPublished(1, 50)
+		pubJobs, _, err := s.jobRepo.ListPublished(1, 50)
 		if err == nil {
-			type jobHot struct {
-				title string
-				count int64
-			}
+			type jobHot struct{ title string; count int64 }
 			var hots []jobHot
-			for _, j := range jobs {
+			for _, j := range pubJobs {
 				c, _ := s.appRepo.CountByJob(j.ID)
 				hots = append(hots, jobHot{j.Title, c})
 			}
-			parts = append(parts, "热门岗位排行 (按投递数):")
+			parts = append(parts, "全平台热门岗位排行:")
 			for i, h := range hots {
 				parts = append(parts, fmt.Sprintf("%d. %s: %d 人投递", i+1, h.title, h.count))
 			}
 		}
-	}
-
-	// total candidates
-	if strings.Contains(q, "候选人") || strings.Contains(q, "用户") {
-		total, err := s.appRepo.TotalCount()
-		if err == nil {
-			parts = append(parts, fmt.Sprintf("平台共有候选人投递记录: %d 条", total))
-		}
-	}
-
-	// statistics summary as default
-	if len(parts) == 0 {
-		total, _ := s.appRepo.TotalCount()
-		myCount, _ := s.appRepo.CountByHR(hrID)
-		parts = append(parts, fmt.Sprintf("平台总投递数: %d, 您的岗位收到投递: %d", total, myCount))
 	}
 
 	return strings.Join(parts, "\n")

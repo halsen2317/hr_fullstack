@@ -16,6 +16,7 @@ type ApplicationServer struct {
 	svc           *service.ApplicationService
 	candidateRepo *repository.CandidateProfileRepository
 	resumeRepo    *repository.ResumeRepository
+	jobRepo       *repository.JobRepository
 }
 
 func NewApplicationServer() *ApplicationServer {
@@ -23,6 +24,7 @@ func NewApplicationServer() *ApplicationServer {
 		svc:           service.NewApplicationService(),
 		candidateRepo: repository.NewCandidateProfileRepository(),
 		resumeRepo:    repository.NewResumeRepository(),
+		jobRepo:       repository.NewJobRepository(),
 	}
 }
 
@@ -49,6 +51,10 @@ func (s *ApplicationServer) ListByHR(ctx context.Context, req *pb.ListByHRReques
 		info := &pb.ApplicationInfo{
 			Id: a.ID, JobId: a.JobID, CandidateId: a.CandidateID,
 			Status: a.Status, CreatedAt: a.CreatedAt.Format("2006-01-02 15:04:05"),
+		}
+		job, err := s.jobRepo.FindByID(a.JobID)
+		if err == nil && job != nil {
+			info.JobTitle = job.Title
 		}
 		profile, err := s.candidateRepo.FindByUserID(a.CandidateID)
 		if err == nil && profile != nil {
