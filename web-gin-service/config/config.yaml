@@ -1,0 +1,9 @@
+server:
+  http_port: 8080
+
+grpc:
+  logic_host: "127.0.0.1"
+  logic_port: 50051
+
+jwt:
+  secret: "your_jwt_secret_key_change_in_production"

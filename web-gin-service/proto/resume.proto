@@ -1,0 +1,68 @@
+syntax = "proto3";
+
+package resume;
+
+option go_package = "web-gin-service/proto/resume;resume";
+
+service ResumeService {
+  rpc GetUploadURL(GetUploadURLRequest) returns (GetUploadURLResponse);
+  rpc SaveResumeRecord(SaveResumeRecordRequest) returns (SaveResumeRecordResponse);
+  rpc GetDownloadURL(GetDownloadURLRequest) returns (GetDownloadURLResponse);
+  rpc GetResumeInfo(GetResumeInfoRequest) returns (GetResumeInfoResponse);
+}
+
+message GetUploadURLRequest {
+  int64  user_id   = 1;
+  string file_name = 2;
+  int64  file_size = 3;
+}
+
+message GetUploadURLResponse {
+  int32  code       = 1;
+  string message    = 2;
+  string upload_url = 3;
+  string oss_key    = 4;
+}
+
+message SaveResumeRecordRequest {
+  int64  user_id   = 1;
+  string oss_key   = 2;
+  string file_name = 3;
+  int64  file_size = 4;
+}
+
+message SaveResumeRecordResponse {
+  int32  code    = 1;
+  string message = 2;
+  int64  resume_id = 3;
+}
+
+message GetDownloadURLRequest {
+  int64 resume_id = 1;
+  int64 user_id   = 2;
+}
+
+message GetDownloadURLResponse {
+  int32  code        = 1;
+  string message     = 2;
+  string download_url = 3;
+}
+
+message GetResumeInfoRequest {
+  int64 user_id = 1;
+}
+
+message GetResumeInfoResponse {
+  int32      code    = 1;
+  string     message = 2;
+  ResumeInfo resume  = 3;
+}
+
+message ResumeInfo {
+  int64  id        = 1;
+  int64  user_id   = 2;
+  string oss_key   = 3;
+  string file_name = 4;
+  int64  file_size = 5;
+  string created_at = 6;
+}

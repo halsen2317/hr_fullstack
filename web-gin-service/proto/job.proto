@@ -1,0 +1,93 @@
+syntax = "proto3";
+
+package job;
+
+option go_package = "web-gin-service/proto/job;job";
+
+service JobService {
+  rpc CreateJob(CreateJobRequest) returns (CreateJobResponse);
+  rpc UpdateJob(UpdateJobRequest) returns (UpdateJobResponse);
+  rpc OfflineJob(OfflineJobRequest) returns (OfflineJobResponse);
+  rpc GetJobDetail(GetJobDetailRequest) returns (GetJobDetailResponse);
+  rpc ListHRJobs(ListHRJobsRequest) returns (ListHRJobsResponse);
+  rpc ListPublishedJobs(ListPublishedJobsRequest) returns (ListPublishedJobsResponse);
+}
+
+message CreateJobRequest {
+  int64  hr_id       = 1;
+  string title       = 2;
+  string description = 3;
+}
+
+message CreateJobResponse {
+  int32  code    = 1;
+  string message = 2;
+  int64  job_id  = 3;
+}
+
+message UpdateJobRequest {
+  int64  job_id       = 1;
+  int64  hr_id        = 2;
+  string title        = 3;
+  string description  = 4;
+}
+
+message UpdateJobResponse {
+  int32  code    = 1;
+  string message = 2;
+}
+
+message OfflineJobRequest {
+  int64 job_id = 1;
+  int64 hr_id  = 2;
+}
+
+message OfflineJobResponse {
+  int32  code    = 1;
+  string message = 2;
+}
+
+message GetJobDetailRequest {
+  int64 job_id = 1;
+}
+
+message GetJobDetailResponse {
+  int32  code    = 1;
+  string message = 2;
+  JobInfo job    = 3;
+}
+
+message ListHRJobsRequest {
+  int64 hr_id   = 1;
+  int32 page     = 2;
+  int32 page_size = 3;
+}
+
+message ListHRJobsResponse {
+  int32  code      = 1;
+  string message   = 2;
+  repeated JobInfo jobs = 3;
+  int64  total      = 4;
+}
+
+message ListPublishedJobsRequest {
+  int32 page      = 1;
+  int32 page_size = 2;
+}
+
+message ListPublishedJobsResponse {
+  int32  code      = 1;
+  string message   = 2;
+  repeated JobInfo jobs = 3;
+  int64  total      = 4;
+}
+
+message JobInfo {
+  int64  id          = 1;
+  int64  hr_id       = 2;
+  string title       = 3;
+  string description = 4;
+  int32  status      = 5;
+  string created_at  = 6;
+  string updated_at  = 7;
+}

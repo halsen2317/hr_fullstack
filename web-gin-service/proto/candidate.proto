@@ -1,0 +1,50 @@
+syntax = "proto3";
+
+package candidate;
+
+option go_package = "web-gin-service/proto/candidate;candidate";
+
+service CandidateService {
+  rpc GetProfile(GetProfileRequest) returns (GetProfileResponse);
+  rpc SaveProfile(SaveProfileRequest) returns (SaveProfileResponse);
+}
+
+message GetProfileRequest {
+  int64 user_id = 1;
+}
+
+message GetProfileResponse {
+  int32         code    = 1;
+  string        message = 2;
+  ProfileInfo   profile = 3;
+}
+
+message SaveProfileRequest {
+  int64  user_id             = 1;
+  string real_name           = 2;
+  string phone               = 3;
+  string education           = 4;
+  string university          = 5;
+  string experience          = 6;
+  string project_experience  = 7;
+  string skills              = 8;
+}
+
+message SaveProfileResponse {
+  int32  code    = 1;
+  string message = 2;
+}
+
+message ProfileInfo {
+  int64  id                  = 1;
+  int64  user_id             = 2;
+  string real_name           = 3;
+  string phone               = 4;
+  string education           = 5;
+  string university          = 6;
+  string experience          = 7;
+  string project_experience  = 8;
+  string skills              = 9;
+  string created_at          = 10;
+  string updated_at          = 11;
+}

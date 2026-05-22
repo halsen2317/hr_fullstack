@@ -1,0 +1,57 @@
+syntax = "proto3";
+
+package application;
+
+option go_package = "logic-grpc-service/proto/application;application";
+
+service ApplicationService {
+  rpc Apply(ApplyRequest) returns (ApplyResponse);
+  rpc ListByHR(ListByHRRequest) returns (ListByHRResponse);
+  rpc CheckApplied(CheckAppliedRequest) returns (CheckAppliedResponse);
+}
+
+message ApplyRequest {
+  int64 job_id       = 1;
+  int64 candidate_id = 2;
+}
+
+message ApplyResponse {
+  int32  code    = 1;
+  string message = 2;
+}
+
+message ListByHRRequest {
+  int64 hr_id    = 1;
+  int64 job_id   = 2;
+  int32 page     = 3;
+  int32 page_size = 4;
+}
+
+message ListByHRResponse {
+  int32                code         = 1;
+  string               message      = 2;
+  repeated ApplicationInfo applications = 3;
+  int64                total         = 4;
+}
+
+message ApplicationInfo {
+  int64  id               = 1;
+  int64  job_id           = 2;
+  string job_title        = 3;
+  int64  candidate_id     = 4;
+  string candidate_name   = 5;
+  string candidate_phone  = 6;
+  int32  status           = 7;
+  string created_at       = 8;
+}
+
+message CheckAppliedRequest {
+  int64 job_id       = 1;
+  int64 candidate_id = 2;
+}
+
+message CheckAppliedResponse {
+  int32  code    = 1;
+  string message = 2;
+  bool applied   = 3;
+}
