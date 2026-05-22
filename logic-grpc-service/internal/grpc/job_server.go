@@ -40,7 +40,7 @@ func (s *JobServer) CreateJob(ctx context.Context, req *pb.CreateJobRequest) (*p
 }
 
 func (s *JobServer) UpdateJob(ctx context.Context, req *pb.UpdateJobRequest) (*pb.UpdateJobResponse, error) {
-	err := s.svc.Update(req.JobId, req.HrId, req.Title, req.Description)
+	err := s.svc.Update(req.JobId, req.HrId, req.Title, req.Description, req.Status)
 	if err != nil {
 		code := int32(500)
 		if strings.Contains(err.Error(), "无权") {

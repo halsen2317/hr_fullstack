@@ -147,6 +147,7 @@ type UpdateJobRequest struct {
 	HrId          int64                  `protobuf:"varint,2,opt,name=hr_id,json=hrId,proto3" json:"hr_id,omitempty"`
 	Title         string                 `protobuf:"bytes,3,opt,name=title,proto3" json:"title,omitempty"`
 	Description   string                 `protobuf:"bytes,4,opt,name=description,proto3" json:"description,omitempty"`
+	Status        int32                  `protobuf:"varint,5,opt,name=status,proto3" json:"status,omitempty"` // 1=上架, 2=下架, 0=不修改
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -207,6 +208,13 @@ func (x *UpdateJobRequest) GetDescription() string {
 		return x.Description
 	}
 	return ""
+}
+
+func (x *UpdateJobRequest) GetStatus() int32 {
+	if x != nil {
+		return x.Status
+	}
+	return 0
 }
 
 type UpdateJobResponse struct {
@@ -821,12 +829,13 @@ const file_proto_job_proto_rawDesc = "" +
 	"\x11CreateJobResponse\x12\x12\n" +
 	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessage\x12\x15\n" +
-	"\x06job_id\x18\x03 \x01(\x03R\x05jobId\"v\n" +
+	"\x06job_id\x18\x03 \x01(\x03R\x05jobId\"\x8e\x01\n" +
 	"\x10UpdateJobRequest\x12\x15\n" +
 	"\x06job_id\x18\x01 \x01(\x03R\x05jobId\x12\x13\n" +
 	"\x05hr_id\x18\x02 \x01(\x03R\x04hrId\x12\x14\n" +
 	"\x05title\x18\x03 \x01(\tR\x05title\x12 \n" +
-	"\vdescription\x18\x04 \x01(\tR\vdescription\"A\n" +
+	"\vdescription\x18\x04 \x01(\tR\vdescription\x12\x16\n" +
+	"\x06status\x18\x05 \x01(\x05R\x06status\"A\n" +
 	"\x11UpdateJobResponse\x12\x12\n" +
 	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessage\"?\n" +

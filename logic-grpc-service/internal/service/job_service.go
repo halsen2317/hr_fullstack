@@ -26,7 +26,7 @@ func (s *JobService) Create(hrID int64, title, description string) (int64, error
 	return job.ID, nil
 }
 
-func (s *JobService) Update(jobID, hrID int64, title, description string) error {
+func (s *JobService) Update(jobID, hrID int64, title, description string, status int32) error {
 	job, err := s.jobRepo.FindByID(jobID)
 	if err != nil {
 		return errors.New("岗位不存在")
@@ -38,6 +38,9 @@ func (s *JobService) Update(jobID, hrID int64, title, description string) error 
 		job.Title = title
 	}
 	job.Description = description
+	if status == 1 || status == 2 {
+		job.Status = status
+	}
 	return s.jobRepo.Update(job)
 }
 

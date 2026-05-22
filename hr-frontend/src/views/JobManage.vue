@@ -7,11 +7,12 @@
 
     <div class="card">
       <table v-if="jobs.length">
-        <thead><tr><th>ID</th><th>标题</th><th>状态</th><th>创建时间</th><th>操作</th></tr></thead>
+        <thead><tr><th>ID</th><th>标题</th><th>描述</th><th>状态</th><th>创建时间</th><th>操作</th></tr></thead>
         <tbody>
           <tr v-for="j in jobs" :key="j.id">
             <td>{{ j.id }}</td>
             <td>{{ j.title }}</td>
+            <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ j.description || '-' }}</td>
             <td><span :style="{color: j.status===1?'#52c41a':'#999'}">{{ j.status === 1 ? '上架' : '下架' }}</span></td>
             <td>{{ j.created_at }}</td>
             <td>
@@ -34,6 +35,12 @@
         <h3>{{ editing ? '编辑岗位' : '新增岗位' }}</h3>
         <div class="form-group"><label>岗位标题</label><input v-model="form.title" /></div>
         <div class="form-group"><label>岗位描述</label><textarea v-model="form.description"></textarea></div>
+        <div class="form-group" v-if="editing">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+            <input type="checkbox" v-model="form.publish" style="width:auto" />
+            重新上架（当前状态：{{ editing.status === 1 ? '上架中' : '已下架' }}）
+          </label>
+        </div>
         <p v-if="err" class="error">{{ err }}</p>
         <button class="btn btn-primary" :disabled="saving" @click="handleSave">{{ saving?'保存中...':'保存' }}</button>
         <button class="btn btn-default" style="margin-left:8px" @click="showModal=false">取消</button>
@@ -52,7 +59,7 @@ const pageSize = ref(10)
 const total = ref(0)
 const showModal = ref(false)
 const editing = ref(null)
-const form = ref({ title: '', description: '' })
+const form = ref({ title: '', description: '', publish: false })
 const err = ref('')
 const saving = ref(false)
 
@@ -62,16 +69,21 @@ async function fetch() {
     if (res.code === 0) { jobs.value = res.data.jobs || []; total.value = res.data.total || 0 }
   } catch {}
 }
-function openCreate() { editing.value = null; form.value = { title: '', description: '' }; err.value = ''; showModal.value = true }
-function openEdit(j) { editing.value = j; form.value = { title: j.title, description: j.description }; err.value = ''; showModal.value = true }
+function openCreate() { editing.value = null; form.value = { title: '', description: '', publish: false }; err.value = ''; showModal.value = true }
+function openEdit(j) { editing.value = j; form.value = { title: j.title, description: j.description, publish: j.status === 2 }; err.value = ''; showModal.value = true }
 async function handleSave() {
   err.value = ''
   if (!form.value.title) { err.value = '请输入岗位标题'; return }
   saving.value = true
   try {
     let res
-    if (editing.value) { res = await updateJob(editing.value.id, form.value) }
-    else { res = await createJob(form.value) }
+    if (editing.value) {
+      const data = { title: form.value.title, description: form.value.description }
+      if (form.value.publish && editing.value.status === 2) data.status = 1
+      res = await updateJob(editing.value.id, data)
+    } else {
+      res = await createJob(form.value)
+    }
     if (res.code === 0) { showModal.value = false; fetch() }
     else { err.value = res.message }
   } catch { err.value = '网络错误' }

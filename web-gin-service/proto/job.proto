@@ -30,6 +30,7 @@ message UpdateJobRequest {
   int64  hr_id        = 2;
   string title        = 3;
   string description  = 4;
+  int32  status       = 5;  // 1=上架, 2=下架, 0=不修改
 }
 
 message UpdateJobResponse {

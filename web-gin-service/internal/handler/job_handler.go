@@ -39,6 +39,7 @@ func (h *JobHandler) CreateJob(c *gin.Context) {
 type updateJobReq struct {
 	Title       string `json:"title"`
 	Description string `json:"description"`
+	Status      int32  `json:"status"`
 }
 
 func (h *JobHandler) UpdateJob(c *gin.Context) {
@@ -52,7 +53,7 @@ func (h *JobHandler) UpdateJob(c *gin.Context) {
 		return
 	}
 	resp, err := grpcclient.JobClient.UpdateJob(c.Request.Context(), &pb.UpdateJobRequest{
-		JobId: id, HrId: getUserID(c), Title: req.Title, Description: req.Description,
+		JobId: id, HrId: getUserID(c), Title: req.Title, Description: req.Description, Status: req.Status,
 	})
 	if err != nil {
 		c.JSON(http.StatusOK, dto.Error(dto.CodeSystemError, err.Error()))
