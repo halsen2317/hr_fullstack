@@ -187,5 +187,11 @@ func (s *AIService) buildMessages(hrID int64, bizContext, question string) ([]*s
 		})
 	}
 
+	// current user question
+	messages = append(messages, &schema.Message{
+		Role:    schema.User,
+		Content: question,
+	})
+
 	return messages, nil
 }
