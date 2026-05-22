@@ -12,8 +12,8 @@ import (
 	"logic-grpc-service/internal/repository"
 	"logic-grpc-service/internal/resume"
 
-	"github.com/cloudwego/eino/schema"
 	openai "github.com/cloudwego/eino-ext/components/model/openai"
+	"github.com/cloudwego/eino/schema"
 )
 
 const (
@@ -146,4 +146,3 @@ func (s *ResumeService) ParseResume(ossKey string) (*ParsedFields, error) {
 	}
 	return &fields, nil
 }
-
