@@ -1,0 +1,28 @@
+# logic-grpc-service 配置文件模板
+# 使用方法: cp config.example.yaml config.yaml 并修改为你的实际配置
+
+server:
+  grpc_port: 50051                     # gRPC 服务端口
+
+database:
+  host: "127.0.0.1"                    # MySQL 地址
+  port: 3306                            # MySQL 端口
+  user: "root"                          # 数据库用户名
+  password: "your_mysql_password"       # 数据库密码
+  dbname: "recruitment"                 # 数据库名（需先执行 scripts/init.sql 创建）
+
+jwt:
+  secret: "your_jwt_secret_key_change_in_production"  # JWT 签名密钥（修改为随机字符串）
+
+# 阿里云 OSS 配置（用于简历上传/下载）
+oss:
+  endpoint: "oss-cn-hangzhou.aliyuncs.com"   # OSS Endpoint（地域节点）
+  access_key: "your_oss_access_key"           # AccessKey ID
+  secret_key: "your_oss_secret_key"           # AccessKey Secret
+  bucket: "your-private-bucket"               # Bucket 名称（必须为私有读写）
+
+# AI 大模型配置（用于 HR 智能对话）
+ai:
+  api_key: "your_ai_api_key"           # 模型 API Key
+  model: "gpt-3.5-turbo"               # 模型名称（OpenAI 兼容）
+  base_url: "https://api.openai.com/v1" # API 地址（可使用代理或兼容服务）

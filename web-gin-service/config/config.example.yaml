@@ -1,0 +1,12 @@
+# web-gin-service 配置文件模板
+# 使用方法: cp config.example.yaml config.yaml 并修改为你的实际配置
+
+server:
+  http_port: 8080                      # HTTP 服务端口
+
+grpc:
+  logic_host: "127.0.0.1"             # logic-grpc-service 地址
+  logic_port: 50051                    # logic-grpc-service 端口
+
+jwt:
+  secret: "your_jwt_secret_key_change_in_production"  # JWT 签名密钥（需与 logic 服务一致）
